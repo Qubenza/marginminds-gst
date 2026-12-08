@@ -17,7 +17,8 @@ defined( 'ABSPATH' ) || exit;
  * Builds and delivers the HTML invoice document.
  *
  * Responsibilities:
- *  - Compute the invoice number from the configured prefix + order ID
+ *  - Compute the invoice number from the configured prefix (with date
+ *    placeholders such as {year}, {month}, {fy}) + order ID
  *  - Build the secure invoice URL (order key as auth token)
  *  - Render the full invoice HTML via the invoice template
  *
@@ -69,12 +70,64 @@ class Invoice_Generator {
 	 *
 	 * Format: {prefix}{order_id}, e.g. "INV-1234".
 	 *
+	 * The prefix may contain date placeholders, resolved from the order's
+	 * creation date (so the number never changes after the order is placed):
+	 *   {year}  4-digit year        e.g. 2026
+	 *   {yy}    2-digit year        e.g. 26
+	 *   {month} 2-digit month       e.g. 04
+	 *   {day}   2-digit day         e.g. 09
+	 *   {fy}    Indian financial year (April–March) e.g. 2026-27
+	 *
+	 * Example: "INV/{fy}/" gives "INV/2026-27/1234".
+	 *
 	 * @param \WC_Order $order WooCommerce order.
 	 * @return string
 	 */
 	public function get_invoice_number( \WC_Order $order ): string {
 		$prefix = '' !== $this->settings['invoice_prefix'] ? $this->settings['invoice_prefix'] : 'INV-';
-		return $prefix . $order->get_id();
+		$number = self::replace_prefix_placeholders( $prefix, $order->get_date_created() ) . $order->get_id();
+
+		/**
+		 * Filters the invoice number for an order.
+		 *
+		 * @param string    $number Invoice number.
+		 * @param \WC_Order $order  WooCommerce order.
+		 */
+		return (string) apply_filters( 'marginminds_gst_invoice_number', $number, $order );
+	}
+
+	/**
+	 * Replace {year}, {yy}, {month}, {day} and {fy} in an invoice prefix.
+	 *
+	 * Placeholders are case-insensitive. Unknown placeholders are left as-is.
+	 *
+	 * @param string                  $prefix Raw prefix from settings.
+	 * @param \DateTimeInterface|null $date   Order creation date; falls back to now.
+	 * @return string
+	 */
+	public static function replace_prefix_placeholders( string $prefix, $date = null ): string {
+		if ( false === strpos( $prefix, '{' ) ) {
+			return $prefix;
+		}
+
+		if ( ! $date instanceof \DateTimeInterface ) {
+			$date = new \DateTimeImmutable( 'now', wp_timezone() );
+		}
+
+		$year     = (int) $date->format( 'Y' );
+		$fy_start = (int) $date->format( 'n' ) >= 4 ? $year : $year - 1;
+
+		return str_ireplace(
+			array( '{year}', '{yy}', '{month}', '{day}', '{fy}' ),
+			array(
+				$date->format( 'Y' ),
+				$date->format( 'y' ),
+				$date->format( 'm' ),
+				$date->format( 'd' ),
+				$fy_start . '-' . substr( (string) ( $fy_start + 1 ), -2 ),
+			),
+			$prefix
+		);
 	}
 
 	/**

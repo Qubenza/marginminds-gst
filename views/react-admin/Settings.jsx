@@ -353,7 +353,7 @@ function App({ saveAction, initialSettings }) {
                 placeholder="INV-"
                 value={settings.invoice_prefix}
                 onChange={set('invoice_prefix')}
-                helperText="Text prefix before the invoice number (e.g. INV- makes it INV-1001)"
+                helperText="Text before the order number. Supports {year}, {yy}, {month}, {day} and {fy} (financial year, e.g. 2026-27), taken from the order date. e.g. INV/{fy}/ makes INV/2026-27/1001"
               />
             </Grid>
           </Grid>

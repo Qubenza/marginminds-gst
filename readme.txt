@@ -69,6 +69,18 @@ MarginMinds GST plugin is designed specifically for India GST compliance.
 
 GSTIN (Goods and Services Tax Identification Number) is the unique 15-character identifier assigned to every GST-registered business in India.
 
+= Can I add the year or month to the invoice number? =
+
+Yes. In Settings → Invoice Prefix you can use these placeholders, which are filled in from the order date:
+
+* `{year}` – 4-digit year (2026)
+* `{yy}` – 2-digit year (26)
+* `{month}` – 2-digit month (04)
+* `{day}` – 2-digit day (09)
+* `{fy}` – Indian financial year, April to March (2026-27)
+
+For example, `INV-{year}{month}-` gives `INV-202604-1001`, and `INV/{fy}/` gives `INV/2026-27/1001`. Developers can change the full number with the `marginminds_gst_invoice_number` filter.
+
 = Where can I report bugs or request features? =
 
 Please open an issue on our support forum. We aim to respond within 48 hours.
