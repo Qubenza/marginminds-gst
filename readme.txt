@@ -4,7 +4,7 @@ Tags: gst, woocommerce gst, tax invoice, gst invoice, india gst
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -100,10 +100,17 @@ Please open an issue on our support forum. We aim to respond within 48 hours.
 
 == Changelog ==
 
+= 1.1.0 =
+* Added {year}, {yy}, {month}, {day} and {fy} (financial year) placeholders to the invoice prefix, e.g. INV/{fy}/ gives INV/2026-27/1001.
+* Added marginminds_gst_invoice_number filter.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Invoice prefix now supports date placeholders like {year}, {month} and {fy}.
 
 = 1.0.0 =
 Initial release of MarginMinds.

@@ -3,7 +3,7 @@
  * Plugin Name: MarginMinds – GST & Tax Invoice for WooCommerce
  * Plugin URI: https://marginminds.com/
  * Description: Generate GST-compliant tax invoices, CGST/SGST/IGST breakdowns, and advanced tax summaries for WooCommerce stores.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Qubenza
  * Author URI: https://qubenza.com/
  * Text Domain: marginminds-gst
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * Plugin version.
  */
 if ( ! defined( 'MMSGST_VERSION' ) ) {
-	define( 'MMSGST_VERSION', '1.0.0' );
+	define( 'MMSGST_VERSION', '1.1.0' );
 }
 
 /**
